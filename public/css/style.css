@@ -3673,3 +3673,12 @@ body[data-course="robotics1"] { --accent: var(--course-robotics); }
 .lw-svg .rb-grid { stroke: var(--border); stroke-width: 1; }
 .rb-slots { margin: 8px 0 12px; padding-left: 1.4em; display: grid; gap: 4px; }
 .rb-slots .len-topic { font-size: .72rem; margin-left: 4px; }
+
+/* ------------------------------------------------------------ Offline copy (offline.js) */
+.offline-card p + p, .offline-pdfs + p { margin-top: 8px; }
+.offline-pdfs { display: flex; align-items: center; gap: 8px; margin-top: 12px; cursor: pointer; }
+.offline-pdfs input { accent-color: var(--brand); width: 16px; height: 16px; }
+.offline-tip { margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: var(--surface-2); }
+.offline-error { color: var(--bad); margin-top: 10px; }
+.offline-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.offline-badge { padding: 4px 12px; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-weight: 600; }

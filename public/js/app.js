@@ -18,11 +18,12 @@ const store = {
     try { const v = localStorage.getItem("jpg." + k); return v === null ? d : JSON.parse(v); } catch { return d; }
   },
   set(k, v) {
-    const how = progress.sync && progress.merge[k];
+    const how = (progress.sync || progress.offline) && progress.merge[k];
     const old = how ? store.get(k) : undefined;
     const changed = how && JSON.stringify(v) !== JSON.stringify(old);
     try { localStorage.setItem("jpg." + k, JSON.stringify(v)); } catch { /* ignore */ }
-    if (changed) queueProgress({ [k]: how === "answers" ? answersPatch(v, old) : v });
+    if (changed && progress.offline) markOffline([k]);
+    else if (changed) queueProgress({ [k]: how === "answers" ? answersPatch(v, old) : v });
   },
   del(k) {
     try { localStorage.removeItem("jpg." + k); } catch { /* ignore */ }
@@ -37,7 +38,13 @@ const store = {
 // and it is copied into localStorage here, before any other script reads it. localStorage stays
 // marked with whose progress it holds ("progressOwner"), so a second account on this browser
 // starts clean. Without server.js (the page opened as a file) progress stays in this browser.
-const progress = { sync: false, merge: {}, pending: null, sending: false };
+//
+// Offline (the copy saved by offline.js, served by sw.js), progress.js only sets
+// SERVER_PROGRESS_OFFLINE. Progress is then kept here, and the keys changed are listed in
+// "offlineChanged" (also when a save fails for want of a connection). On the next visit with a
+// connection, this browser's value of those keys wins over the server's, so nothing done offline
+// is lost: otherwise the server's would win for "latest", "list", "texts" and "notes" keys.
+const progress = { sync: false, offline: false, merge: {}, pending: null, sending: false };
 // These stay in this browser, but they still belong to the account, so they go with it on log out
 // or when someone else logs in here: the other chatbot answers pasted into the site, a big test in
 // progress, and a few small things.
@@ -70,7 +77,11 @@ async function sendProgress() {
   progress.sending = true;
   try {
     await post("/progress", patch);
-  } catch { /* still saved in this browser; scores are sent again on the next visit */ }
+  } catch (err) {
+    // Still saved in this browser. No connection (fetch's TypeError): sent on the next visit. A
+    // refusal from the server isn't marked, or the same refused patch would go up on every visit.
+    if (err instanceof TypeError) markOffline(Object.keys(patch));
+  }
   progress.sending = false;
   sendProgress();
 }
@@ -82,20 +93,42 @@ addEventListener("pagehide", () => {
   progress.pending = null;
 });
 
+function markOffline(keys) {
+  const list = store.get("offlineChanged", []);
+  const add = keys.filter((k) => !list.includes(k));
+  if (add.length) store.set("offlineChanged", [...list, ...add]);
+}
+
 (function applyServerProgress() {
   const s = window.SERVER_PROGRESS;
+  if (!s && window.SERVER_PROGRESS_OFFLINE) {
+    // The account's progress is already in localStorage from the last visit with a connection.
+    Object.assign(progress, { offline: true, merge: store.get("progressMerge", {}) });
+    return;
+  }
   if (!s) return;
   // Progress saved here by this account, or from before logins existed, is merged in and the
   // server gets what it is missing: the higher score wins, and the last lesson opened (and other
   // "latest" values) only come from here if the server has none yet. Anyone else's is replaced.
   const mine = [null, s.owner].includes(store.get("progressOwner", null));
   if (!mine) LOCAL_PROGRESS.forEach((k) => store.del(k));
+  const changedOffline = mine ? store.get("offlineChanged", []) : [];
   const upload = {};
   for (const [k, how] of Object.entries(s.merge)) {
     const there = s.progress[k];
     const here = mine ? store.get(k) : undefined;
     let v = there;
-    if (here !== undefined && (how === "scores" || how === "days")) {
+    if (here !== undefined && changedOffline.includes(k) && !["scores", "days", "dated", "max"].includes(how)) {
+      // Changed with no connection: this browser's value replaces the server's (the merges below
+      // already keep the best of both for the other kinds).
+      v = here;
+      if (how === "answers") upload[k] = answersPatch(here, there);
+      else if (how === "texts" || how === "notes") {
+        // An empty list deletes a name on the server: the ones removed here.
+        upload[k] = { ...here };
+        for (const n of Object.keys(there || {})) if (!(n in here)) upload[k][n] = [];
+      } else upload[k] = here;
+    } else if (here !== undefined && (how === "scores" || how === "days")) {
       v = { ...there };
       for (const [n, score] of Object.entries(here)) {
         if (score > (v[n] ?? -1)) { v[n] = score; upload[k] = here; }
@@ -123,13 +156,15 @@ addEventListener("pagehide", () => {
     v === undefined ? store.del(k) : store.set(k, v);
   }
   store.set("progressOwner", s.owner);
+  store.set("progressMerge", s.merge);
+  store.del("offlineChanged");
   Object.assign(progress, { sync: true, merge: s.merge });
   if (Object.keys(upload).length) queueProgress(upload);
 })();
 
 // On log out, so the next person on this browser doesn't see this account's progress.
 function clearProgress() {
-  for (const k of [...Object.keys(progress.merge), ...LOCAL_PROGRESS, "progressOwner"]) store.del(k);
+  for (const k of [...Object.keys(progress.merge), ...LOCAL_PROGRESS, "progressOwner", "progressMerge", "offlineChanged"]) store.del(k);
 }
 
 /* ---------------------------------------------------------------- Usage */
@@ -281,6 +316,7 @@ async function logOut() {
     await post("/access/logout", {});
   } finally {
     clearProgress();
+    await forgetOffline(); // the saved copy of the site goes too (offline.js)
     location.hash = "";
     location.reload();
   }

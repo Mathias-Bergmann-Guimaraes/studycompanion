@@ -53,6 +53,7 @@ const TYPES = {
   ".ico": "image/x-icon",
   ".woff2": "font/woff2", // self-hosted fonts, KaTeX's too (public/vendor/katex/)
   ".pdf": "application/pdf", // the old LEN exams in public/len-exams/ (not in git, see README)
+  ".webmanifest": "application/manifest+json", // lets the site be installed as an app (offline use)
 };
 
 /* ---------------------------------------------------------------- Store */
@@ -235,7 +236,7 @@ function resolveIn(dir, urlPath) {
   return file;
 }
 
-function sendFile(res, dir, urlPath, status = 200) {
+function sendFile(res, dir, urlPath, status = 200, extra = {}) {
   const file = resolveIn(dir, urlPath);
   if (!file) return sendText(res, 404, "Not found");
   fs.readFile(file, (err, buf) => {
@@ -244,6 +245,7 @@ function sendFile(res, dir, urlPath, status = 200) {
       "Content-Type": TYPES[path.extname(file).toLowerCase()] || "application/octet-stream",
       // Gated content must never be kept by a shared cache and handed to someone else.
       "Cache-Control": "private, no-cache",
+      ...extra,
     }));
     res.end(buf);
   });
@@ -712,7 +714,7 @@ const USAGE_GROUPS = {
     "tab.rob-k3": "Robotics 3 Inverse kinematics", "tab.rob-sheet": "Robotics Formula sheet", "tab.rob-exams": "Robotics Old exams", "tab.rob-practice": "Robotics Practice", "tab.rob-mock": "Robotics Mock exam",
   },
   Listen: { "listen.open": "Videos opened", "listen.vote": "Likes and dislikes", "listen.save": "Bookmarks changed", "listen.channel": "Favourite channels changed" },
-  "Course picker": { "courses.open": "Courses opened", "courses.continue": "Continue lesson button", "courses.lenContinue": "Continue LEN section button", "courses.propaContinue": "Continue ProPa section button", "courses.numaContinue": "Continue NuMa section button", "courses.gkiContinue": "Continue GKI section button", "courses.robContinue": "Continue Robotics section button", "plan.section": "Study plan: sections opened" },
+  "Course picker": { "courses.open": "Courses opened", "courses.continue": "Continue lesson button", "courses.lenContinue": "Continue LEN section button", "courses.propaContinue": "Continue ProPa section button", "courses.numaContinue": "Continue NuMa section button", "courses.gkiContinue": "Continue GKI section button", "courses.robContinue": "Continue Robotics section button", "plan.section": "Study plan: sections opened", "offline.save": "Saved the site for offline use" },
   LEN: { "len.continue": "Continue button on LEN Home", "len.check": "Section checks started", "len.checkDone": "Section checks finished",
     "len.practice": "Practice tasks made", "len.mock": "Mock exams started", "len.mockDone": "Mock exams handed in" },
   ProPa: { "propa.continue": "Continue button on ProPa Home", "propa.check": "Section checks started", "propa.checkDone": "Section checks finished",
@@ -825,6 +827,10 @@ const publicServer = http.createServer(async (req, res) => {
   }
   const member = me && requests[me.id].status === "approved";
   if (pathname === "/progress.js" && member) return sendProgressScript(res, me.id);
+  if (pathname === "/offline-files.json") {
+    if (!member) return sendJson(res, 403, { error: "Access required" });
+    return sendJson(res, 200, offlineFiles());
+  }
   if (pathname === "/progress") {
     if (!member) return sendJson(res, 403, { error: "Access required" });
     if (req.method !== "POST") return sendText(res, 405, "Method not allowed");
@@ -852,12 +858,36 @@ const publicServer = http.createServer(async (req, res) => {
   // uses, and nothing more.
   if (member) {
     if (pathname === "/") touch(me.id);
-    return sendFile(res, PUBLIC_DIR, pathname);
+    return sendFile(res, PUBLIC_DIR, pathname, 200, MEMBER_FILE);
   }
   if (isOpen(resolveIn(PUBLIC_DIR, pathname))) return sendFile(res, PUBLIC_DIR, pathname);
   if (pathname === "/" || pathname === "/index.html") return sendFile(res, GATE_DIR, "/login.html");
   return sendText(res, 403, "Access required");
 });
+
+/* ---------------------------------------------------------------- Offline copy */
+
+// A member can save the whole site on their device to use it offline (public/js/offline.js, with
+// public/sw.js serving the saved copy). Files sent to members carry this header, so the copy only
+// ever keeps the real site, never the login page or an "Access required" answer.
+const MEMBER_FILE = { "X-Site-File": "1" };
+
+// Every file in public/ with its size and last change, so a saved copy fetches only what changed.
+function offlineFiles() {
+  const files = [];
+  (function walk(dir) {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (e.name.startsWith(".")) continue;
+      const full = path.join(dir, e.name);
+      if (e.isDirectory()) walk(full);
+      else if (e.isFile()) {
+        const st = fs.statSync(full);
+        files.push({ path: "/" + path.relative(PUBLIC_DIR, full).split(path.sep).join("/"), size: st.size, changed: Math.round(st.mtimeMs) });
+      }
+    }
+  })(PUBLIC_DIR);
+  return files;
+}
 
 /* ---------------------------------------------------------------- Admin server (this machine only) */
 

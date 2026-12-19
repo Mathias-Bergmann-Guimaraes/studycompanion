@@ -114,6 +114,7 @@ function renderCourses() {
     </div>` : ""}
     </div>${courseWidgetsHTML()}</div>`;
   wireCourseWidgets();
+  wireOfflineCard();
   $$("#courses [data-course]").forEach((b) => (b.onclick = () => {
     track("courses.open");
     showTab(COURSES.find((c) => c.id === b.dataset.course).tabs[0]);
@@ -371,7 +372,7 @@ function todayHTML() {
 }
 
 const courseWidgetsHTML = () =>
-  `<aside class="courses-aside" aria-label="Exams, study plan and today">${nextExamHTML()}${studyPlanHTML()}${examCalCardHTML()}${examPrepHTML()}${todayHTML()}</aside>`;
+  `<aside class="courses-aside" aria-label="Exams, study plan and today">${nextExamHTML()}${studyPlanHTML()}${examCalCardHTML()}${examPrepHTML()}${todayHTML()}${offlineCardHTML()}</aside>`;
 
 function wireCourseWidgets() {
   const box = $(".courses-aside");

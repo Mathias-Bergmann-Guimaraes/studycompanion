@@ -363,6 +363,23 @@ account in `data/progress.json`, so it follows a member to every browser they lo
 Progress made in a browser before logins existed moves into the first account that logs in
 there. **Remove** deletes it along with the login.
 
+**Offline use.** A member can save the whole site on a device (a tablet for a trip) with the
+**Offline** card at the end of the course picker's side column: every course, about 10 MB, and the
+old exam PDFs too if ticked (about 70 MB more). The copy lives in the browser's cache storage, and
+`public/sw.js`, a service worker registered only once someone saves, answers from it when the
+server can't be reached. Pages, scripts and styles still come from the network first, so a new
+version shows straight away; fonts, KaTeX, icons and PDFs come from the copy. Each visit with a
+connection checks `/offline-files.json` (every file in `public/` with its size and last change,
+members only) and fetches only what changed. Only files the server sends to members with the
+`X-Site-File` header are kept, never the login page. `progress.js` is never saved: offline the
+service worker answers it with `SERVER_PROGRESS_OFFLINE`, progress stays in the browser, and the
+keys changed are listed in `offlineChanged`; on the next visit with a connection this browser's value
+of those keys wins over the server's, so nothing done offline is lost. Logging out removes the copy.
+Videos, songs, podcasts, transcripts and likes still need a connection. It needs HTTPS (or
+localhost) for the service worker. The site can also be installed as an app
+(`public/manifest.webmanifest`, icons in `public/icons/`). On an iPhone or iPad, the Home Screen app
+has its own storage apart from Safari's, so log in and save from inside it.
+
 The admin page's **Usage** view shows which features get used: people active per day, and how
 often each page and feature was used over the last 7, 30 or 90 days, including the ones nobody
 touched. It holds anonymous daily totals only, in `data/usage.json`, kept for 90 days. Nothing

@@ -243,23 +243,28 @@ in German like the lecture. Like LEN it is **still running**: it has a chapter f
 — VL 1 *Einführung* (successes and risks, the EU AI Act, history, KI ⊃ ML ⊃ DL, agents, modelling,
 learning and reasoning), VL 2 *Lineare Modelle* (the data matrix, the normal equation, R² and
 Anscombe, basis functions and overfitting, ridge, probabilities and Bayes, Monte Carlo and the
-Gaussian, maximum likelihood) and VL 3 *Klassifikation* (confusion matrix, ROC and prevalence,
+Gaussian, maximum likelihood), VL 3 *Klassifikation* (confusion matrix, ROC and prevalence,
 linear classifiers and feature maps, logistic regression and cross-entropy, gradient descent and
-mini-batches, softmax) — 18 sections with drawings you can play with (points you drag under a
+mini-batches, softmax), VL 4 *Neuronale Netze I* (from neuron to MLP, activations, the forward pass
+by hand, XOR and depth, the chain rule on a graph), VL 5 *Neuronale Netze II* (backpropagation, a whole
+learning step, optimisers, training), VL 6 *Generalisierung* (bias and variance, model selection,
+regularisation, ensembles, double descent), VL 7 *PCA, Autoencoder, k-Means*, VL 8 *GMM, EM und VAE*
+(densities, mixtures, EM, the ELBO, the VAE) and VL 9 *CNNs* (convolutions, sizes and parameters,
+residual nets and transfer, detection and segmentation) — 50 sections with drawings you can play with (points you drag under a
 least-squares line, a train/validation curve over the polynomial degree, a probability table as an
 area that you condition by clicking, a threshold moving through a confusion matrix, logistic
 regression learning step by step), the slides' self-test questions with answers, traps and a check
 (`gkiChecks`). Exercise sheet 2 is worked through where it belongs. `GKI_VL_DONE` in
 `public/js/gki.js` says how many lectures have been given; topics of later lectures are shown pale
 with "kommt in VL n". The shared parts are in `public/js/gki.js`, the chapters in `gki-k1.js` …
-`gki-k3.js`; later chapters get files of their own, a tab and a panel in `index.html`, and join
+`gki-k9.js`; later chapters get files of their own, a tab and a panel in `index.html`, and join
 `GKI_CHAPTERS`. Formulas are KaTeX like NuMa's.
 
 GKI's **Altklausuren** tab lists the eight exams from WS 22/23 to SS 26 task by task, summarised and
 tagged by topic (the "Allgemeine Fragen" split by topic), with a points-per-topic grid, done ticks
 (`gkiExamDone`), a switch for only what has been taught, and links into the PDFs
-(`public/js/gki-exams.js`). **Übungsaufgaben** has 37 exam-style tasks with new numbers each time,
-for the whole lecture, not just VL 1–3: the normal equation, R², Bayes with two sensors, MLE,
+(`public/js/gki-exams.js`). **Übungsaufgaben** has 40 exam-style tasks with new numbers each time,
+for the whole lecture, not just the lectures so far: the normal equation, R², Bayes with two sensors, MLE,
 confusion-matrix metrics, prevalence, ROC/AUC, a logistic-regression gradient step, softmax, gradient
 descent on a parabola, mini-batches, code-reading tasks in NumPy (new in the exam from WS 26/27), MLP
 parameters, a forward pass, backpropagation, ensembles, PCA, k-means, an EM step, CNN sizes and a

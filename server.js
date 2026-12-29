@@ -709,6 +709,7 @@ const USAGE_GROUPS = {
     "tab.numa-k4": "NuMa 4 Interpolation", "tab.numa-k5": "NuMa 5 Integration", "tab.numa-k6": "NuMa 6 Eigenwerte", "tab.numa-k7": "NuMa 7 Iterative Verfahren",
     "tab.numa-sheet": "NuMa Formelsammlung", "tab.numa-exams": "NuMa Old exams", "tab.numa-practice": "NuMa Practice", "tab.numa-mock": "NuMa Mock exam",
     "tab.gki-home": "GKI Home", "tab.gki-k1": "GKI 1 Einführung", "tab.gki-k2": "GKI 2 Lineare Modelle", "tab.gki-k3": "GKI 3 Klassifikation",
+    "tab.gki-k4": "GKI 4 Neuronale Netze I", "tab.gki-k5": "GKI 5 Neuronale Netze II", "tab.gki-k6": "GKI 6 Generalisierung", "tab.gki-k7": "GKI 7 PCA & k-Means", "tab.gki-k8": "GKI 8 GMM, EM, VAE", "tab.gki-k9": "GKI 9 CNNs",
     "tab.gki-sheet": "GKI Formelsammlung", "tab.gki-exams": "GKI Old exams", "tab.gki-practice": "GKI Practice", "tab.gki-mock": "GKI Mock exam",
     "tab.rob-home": "Robotics Home", "tab.rob-k0": "Robotics 0 Introduction", "tab.rob-k1": "Robotics 1 Math foundations", "tab.rob-k2": "Robotics 2 Kinematics",
     "tab.rob-k3": "Robotics 3 Inverse kinematics", "tab.rob-sheet": "Robotics Formula sheet", "tab.rob-exams": "Robotics Old exams", "tab.rob-practice": "Robotics Practice", "tab.rob-mock": "Robotics Mock exam",

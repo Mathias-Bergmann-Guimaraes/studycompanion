@@ -14,13 +14,13 @@ const GKI_EXAM_TOPICS = {
   reg: { name: "Regression & Regularisierung", color: "var(--c-topic)", vl: [2], secs: ["2.2", "2.4", "2.5"] },
   prob: { name: "Wahrscheinlichkeit & MLE", color: "var(--c-place)", vl: [2], secs: ["2.6", "2.7", "2.8"] },
   cls: { name: "Klassifikation", color: "var(--c-time)", vl: [3], secs: ["3.1", "3.2", "3.3", "3.4", "3.6"] },
-  opt: { name: "Gradientenabstieg", color: "var(--c-point)", vl: [3, 5], secs: ["3.5"] },
-  nn: { name: "Neuronale Netze", color: "var(--c-verb)", vl: [4, 5], secs: [] },
-  gen: { name: "Generalisierung & Ensembles", color: "var(--c-range)", vl: [6], secs: [] },
-  dimred: { name: "PCA & Autoencoder", color: "var(--c-object)", vl: [7, 8], secs: [] },
-  clust: { name: "k-Means", color: "var(--c-also)", vl: [7], secs: [] },
-  dens: { name: "Dichteschätzung & GMM", color: "var(--c-with)", vl: [8], secs: [] },
-  cnn: { name: "CNNs", color: "var(--c-dir)", vl: [9], secs: [] },
+  opt: { name: "Gradientenabstieg", color: "var(--c-point)", vl: [3, 5], secs: ["3.5", "5.4"] },
+  nn: { name: "Neuronale Netze", color: "var(--c-verb)", vl: [4, 5], secs: ["4.1", "4.2", "4.3", "4.4", "4.5", "5.1", "5.2", "5.3", "5.5"] },
+  gen: { name: "Generalisierung & Ensembles", color: "var(--c-range)", vl: [6], secs: ["6.1", "6.2", "6.3", "6.4", "6.5"] },
+  dimred: { name: "PCA & Autoencoder", color: "var(--c-object)", vl: [7, 8], secs: ["7.1", "7.2", "7.3", "8.5"] },
+  clust: { name: "k-Means", color: "var(--c-also)", vl: [7], secs: ["7.4", "7.5"] },
+  dens: { name: "Dichteschätzung & GMM", color: "var(--c-with)", vl: [8], secs: ["8.1", "8.2", "8.3"] },
+  cnn: { name: "CNNs", color: "var(--c-dir)", vl: [9], secs: ["9.1", "9.2", "9.3", "9.4", "9.5"] },
   rnn: { name: "RNNs & Sprache", color: "var(--c-subject)", vl: [10], secs: [] },
   rl: { name: "MDP & RL", color: "#0891b2", vl: [11, 12], secs: [] },
   hmm: { name: "Bayes-Netze & HMMs", color: "#ca8a04", vl: [13], secs: [] },
@@ -30,6 +30,9 @@ const GKI_EXAM_TOPIC_IDS = Object.keys(GKI_EXAM_TOPICS);
 // A topic counts as taught once its first lecture has been given.
 // ("allg", the mixed first task of an exam, isn't a topic of its own and counts as taught.)
 const gkTaught = (t) => !GKI_EXAM_TOPICS[t] || Math.min(...GKI_EXAM_TOPICS[t].vl) <= GKI_VL_DONE;
+// "4.1–4.5, 5.1–5.5": the first and last section in each chapter.
+const gkSecRange = (secs) => [...new Set(secs.map((s) => s.split(".")[0]))].map((c) => secs.filter((s) => s.split(".")[0] === c))
+  .map((xs) => (xs.length > 1 ? `${xs[0]}–${xs[xs.length - 1]}` : xs[0])).join(", ");
 const gkTopicVL = (t) => (GKI_EXAM_TOPICS[t] ? GKI_EXAM_TOPICS[t].vl.map((v) => `VL ${v}`).join(", ") : "");
 
 // Each exam: id (file name), semester, date, total points, extra files, and its tasks:
@@ -205,7 +208,7 @@ function renderGkiExams() {
               <span class="len-task-go">
                 <a class="btn small-btn" href="${e.file}#page=${t.page}" target="_blank" rel="noopener">Aufgabe · S. ${t.page}</a>
                 ${e.solFile && t.solPage ? `<a class="btn small-btn" href="${e.solFile}#page=${t.solPage}" target="_blank" rel="noopener">Lösung · S. ${t.solPage}</a>` : ""}
-                ${sec ? `<button class="btn small-btn" type="button" data-sec="${sec.secs[0]}">Wiederholen ${sec.secs.length > 1 ? `${sec.secs[0]}–${sec.secs[sec.secs.length - 1]}` : sec.secs[0]}</button>`
+                ${sec ? `<button class="btn small-btn" type="button" data-sec="${sec.secs[0]}">Wiederholen ${gkSecRange(sec.secs)}</button>`
                   : `<span class="small muted gk-soon">kommt in ${gkTopicVL(t.topic)}</span>`}
                 ${GKI_TASKS.some((g) => t.topics.includes(g.topic)) ? `<button class="btn small-btn primary" type="button" data-tasks="${t.topics.find((x) => GKI_TASKS.some((g) => g.topic === x))}">Üben</button>` : ""}
               </span>

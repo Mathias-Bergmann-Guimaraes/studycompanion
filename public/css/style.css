@@ -3567,6 +3567,38 @@ body[data-course="gki"] { --accent: var(--course-gki); }
 .lw-svg .gk-half { fill: color-mix(in srgb, var(--gk-c1) 12%, transparent); }
 .lw-svg .gk-bline { fill: none; stroke: var(--nm-approx); stroke-width: 3; }
 .lw-svg .gk-step { stroke: var(--nm-piv); stroke-width: 2; stroke-dasharray: 4 3; }
+/* Networks (chapters 4 and 5): active and dead ReLU units, the output, the loss, the errors flowing back. */
+.lw-svg .gk-node.gk-act-on { fill: color-mix(in srgb, var(--nm-piv) 22%, var(--surface)); stroke: var(--nm-piv); }
+.lw-svg .gk-node.gk-act-off { fill: var(--surface-2); stroke: var(--muted); stroke-dasharray: 4 3; }
+.lw-svg .gk-node.gk-pred { fill: color-mix(in srgb, var(--nm-approx) 18%, var(--surface)); stroke: var(--nm-approx); }
+.lw-svg .gk-lossbox { fill: color-mix(in srgb, var(--nm-err) 14%, var(--surface)); stroke: var(--nm-err); stroke-width: 2; }
+.lw-svg .gk-delta { font-size: 12px; font-weight: 700; fill: var(--nm-piv); }
+.lw-svg .gk-dline { fill: none; stroke: var(--nm-piv); stroke-width: 2.5; stroke-dasharray: 6 4; }
+.lw-svg .gk-c1.gk-pick, .lw-svg .gk-c0.gk-pick { stroke: var(--nm-piv); stroke-width: 4; }
+.gk-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: center; }
+.gk-row-on td { background: color-mix(in srgb, var(--nm-piv) 16%, transparent); }
+/* Chapters 6 to 8: many fits at once, stacked shares, cross-validation folds, centres. */
+.lw-svg .curve.gk-faint { stroke-width: 1.2; opacity: .4; }
+.gk-stackbar { display: flex; height: 16px; margin: 8px 0; border-radius: 8px; overflow: hidden; background: var(--surface-2); }
+.gk-stackbar span { display: block; }
+.gk-folds { display: grid; grid-template-columns: 4em repeat(5, minmax(0, 1fr)); gap: 4px; align-items: center; max-width: 460px; margin: 8px 0; }
+.gk-folds span:not(.muted) { padding: 3px 0; border-radius: 6px; background: var(--surface-2); text-align: center; font-size: .78rem; }
+.gk-folds span.va { background: color-mix(in srgb, var(--nm-piv) 35%, var(--surface)); font-weight: 700; }
+.gk-stack.gk-wide { justify-items: stretch; }
+.gk-stack.gk-wide > svg:first-child { max-width: none; }
+.lw-svg .gk-star { stroke: var(--text); stroke-width: 1.5; }
+.gk-bw { width: 100%; }
+/* Chapter 9: pixels, kernels, boxes. */
+.lw-svg .gk-pix { fill: var(--surface-2); stroke: var(--border); }
+.lw-svg .gk-pix.on { fill: color-mix(in srgb, var(--nm-piv) 30%, var(--surface)); stroke: var(--nm-piv); stroke-width: 2; }
+.lw-svg .gk-pix.ker { fill: color-mix(in srgb, var(--nm-approx) 16%, var(--surface)); stroke: var(--nm-approx); }
+.lw-svg .gk-pix.act { fill: color-mix(in srgb, var(--nm-exact) 25%, var(--surface)); stroke: var(--nm-exact); }
+.lw-svg .gk-pix.pad { fill: none; stroke: var(--muted); stroke-dasharray: 4 3; }
+.lw-svg .gk-bb { fill: none; stroke-width: 3; }
+.lw-svg .gk-bb-t { stroke: var(--nm-exact); }
+.lw-svg .gk-bb-p { stroke: var(--nm-approx); }
+.lw-svg .gk-isect { fill: color-mix(in srgb, var(--nm-piv) 32%, transparent); }
+@media (max-width: 560px) { .gk-pair { grid-template-columns: minmax(0, 1fr); } }
 
 /* ------------------------------------------------------------ Robotics I (rob.js and its chapters)
    Reuses LEN's, ProPa's and NuMa's page parts. Colours: a frame's x axis red, y green, z blue (as on

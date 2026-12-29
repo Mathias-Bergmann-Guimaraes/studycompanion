@@ -309,7 +309,7 @@ function gkWSoftmax(root) {
 /* ---------------------------------------------------------------- Chapter */
 
 GKI_CHAPTERS.push({
-  n: 3, vl: "VL 3", lectures: [3], title: "Klassifikation", next: null,
+  n: 3, vl: "VL 3", lectures: [3], title: "Klassifikation", next: "Neuronale Netze I",
   headline: "Klassifikation und <span class=\"accent\">logistische Regression</span>",
   intro: "Wie man diskrete Vorhersagen bewertet — Konfusionsmatrix, Precision, Recall, ROC — und wie man sie ohne geschlossene Lösung lernt: dasselbe Rezept wie in VL 2 (Modell → Likelihood → Loss → Optimierung), mit Bernoulli statt Gauß, Kreuzentropie statt Fehlerquadraten und Gradientenabstieg statt Normalgleichung.",
   sections: [

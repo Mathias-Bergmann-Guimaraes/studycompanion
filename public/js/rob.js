@@ -1,13 +1,14 @@
 // The Robotics I course (Introduction to Robotics, WS 26/27, Tamim Asfour, KIT H²T). The lecture is
-// still running: this is built from the slides of chapters 0–3 (Introduction, Mathematical
-// Foundations, Kinematics, Inverse Kinematics). Like the lecture and the exam, it is in English.
+// still running: this is built from the slides of chapters 0–7 (Introduction, Mathematical
+// Foundations, Kinematics, Inverse Kinematics, Dynamics, Control, Motion Planning, Grasping). Like the
+// lecture and the exam, it is in English.
 // When more chapters come, raise ROB_CH_DONE, give the chapter its number in ROB_PLAN and add a file
-// rob-k4.js …, a tab and a panel in index.html and its tab in courses.js.
+// rob-k8.js …, a tab and a panel in index.html and its tab in courses.js.
 //
 // This file has what every Robotics page uses: the semester plan, progress and the check at the end
 // of each section, the chapter pages, Home, the formula sheet, the card on the course picker and the
 // drawing helpers (numbers, matrices, a 3-D view, a planar arm). The chapters are in rob-k0.js …
-// rob-k3.js.
+// rob-k7.js.
 //
 // It reuses NuMa's KaTeX setup ($…$ via nmTypeset and tx()), LEN's page parts (len-sec, len-index,
 // len-toc, checks, lenWire, lenOut) and ProPa's (pw, pbtn, pseg, pslider, ppW, ppFacts, ppGist,
@@ -18,7 +19,7 @@
 
 const ROB_CHAPTERS = [];
 // The last chapter given so far. Later topics are shown pale on Home.
-const ROB_CH_DONE = 3;
+const ROB_CH_DONE = 7;
 
 // The semester plan: the "Lecture Content" slide of chapter 0, in its order. The slides give no date
 // for a single lecture, so dates stay empty ("") until one is announced: [chapter, date, topic].
@@ -28,10 +29,10 @@ const ROB_PLAN = [
   [1, "", "Mathematical Foundations"],
   [2, "", "Kinematics"],
   [3, "", "Inverse Kinematics"],
-  [null, "", "Dynamics"],
-  [null, "", "Control"],
-  [null, "", "Motion Planning"],
-  [null, "", "Grasping"],
+  [4, "", "Dynamics"],
+  [5, "", "Control"],
+  [6, "", "Motion Planning"],
+  [7, "", "Grasping"],
   [null, "", "Robot Vision"],
   [null, "", "Ethics in Robotics"],
   [null, "", "Programming by Demonstration (PbD)"],
@@ -294,7 +295,7 @@ function renderRobHome() {
       <h1>Robotics <span class="accent">I</span></h1>
       <p>The lecture for review, chapter by chapter: each idea in short, the formulas from the slides, drawings to play with —
         an arm you move joint by joint, frames you rotate about local or global axes, a manipulability ellipse that collapses at a singularity,
-        inverse kinematics solved step by step —, the usual traps and a quick check per section.</p>
+        inverse kinematics solved step by step, planners that search a way through a map, grasps tested for force closure —, the usual traps and a quick check per section.</p>
       <p class="small">The lecture is still running: so far <b>chapters 0–${ROB_CH_DONE}</b> are here, ${done} of the ${ROB_PLAN.length} topics on the plan.
         Exam ${examWhenEN("robotics1")}, ${ROB_EXAM.time}, ${ROB_EXAM.minutes} minutes, written, in English.</p>
       <div class="home-actions">
@@ -376,7 +377,7 @@ function robCourseCardHTML(c) {
       <span class="course-mark short len-mark" aria-hidden="true">${c.mark}</span>
       <div class="course-body">
         <h2>${c.name}</h2>
-        <p class="muted">Rotations and frames, Denavit–Hartenberg, the Jacobian and inverse kinematics — with an arm you can move.
+        <p class="muted">Rotations and frames, Denavit–Hartenberg, the Jacobian, inverse kinematics, dynamics, control, motion planning and grasping — with an arm you can move.
           The lecture is still running: chapters 0–${ROB_CH_DONE} are here.</p>
       </div>
       <div class="course-side">
@@ -447,6 +448,41 @@ const ROB_SHEET = [
     ["Pseudoinverse", `J^+ = J^\\top(JJ^\\top)^{-1},\\qquad \\Delta\\theta = J^+\\Delta x`, "Full row rank. Least squares; for redundant arms the smallest $\\|\\Delta\\theta\\|$.", "3.5"],
     ["Damped least squares", `\\Delta\\theta = J^\\top(JJ^\\top + \\lambda^2 I)^{-1}\\Delta x = \\sum_i \\frac{\\sigma_i}{\\sigma_i^2 + \\lambda^2}v_iu_i^\\top\\Delta x`, "Pseudoinverse: $\\sum_i \\frac1{\\sigma_i}v_iu_i^\\top$ — blows up as $\\sigma_i \\to 0$.", "3.6"],
   ]],
+  ["Dynamics", [
+    ["Equation of motion", `\\tau = M(q)\\,\\ddot q + C(q, \\dot q)\\,\\dot q + g(q)`, "Inertia, Coriolis and centrifugal, gravity. $M$ is symmetric and positive definite.", "4.1"],
+    ["Direct / inverse", `\\ddot q = M^{-1}(q)\\big(\\tau - C(q, \\dot q)\\dot q - g(q)\\big)`, "Direct (forward): forces → motion. Inverse: motion → forces, the equation above.", "4.1"],
+    ["Lagrange", `L = E_{kin} - E_{pot},\\qquad \\tau_i = \\frac{d}{dt}\\frac{\\partial L}{\\partial\\dot q_i} - \\frac{\\partial L}{\\partial q_i}`, "Minus: kinetic <b>minus</b> potential energy.", "4.3"],
+    ["Energies", `E_{kin} = \\tfrac12mv^2 + \\tfrac12I\\omega^2,\\qquad E_{pot} = mgh`, "$v$ and $h$ expressed by $q$ and $\\dot q$.", "4.3"],
+    ["Newton–Euler", `F = \\frac{d}{dt}(mv) = m\\dot v,\\qquad N = \\frac{d}{dt}(I\\omega) = I\\dot\\omega + \\omega\\times I\\omega`, "Recursive: motion from the base outwards, forces back inwards; $O(n)$.", "4.5"],
+  ]],
+  ["Control", [
+    ["Laplace transform", `F(s) = \\int_0^\\infty e^{-st}f(t)\\,dt`, "Turns differential equations into algebra.", "5.2"],
+    ["Pairs", `\\delta(t) \\to 1,\\quad \\sigma(t) \\to \\tfrac1s,\\quad t^n \\to \\tfrac{n!}{s^{n+1}},\\quad e^{\\alpha t} \\to \\tfrac1{s - \\alpha},\\quad \\sin\\alpha t \\to \\tfrac{\\alpha}{s^2 + \\alpha^2},\\quad \\cos\\alpha t \\to \\tfrac{s}{s^2 + \\alpha^2}`, "", "5.2"],
+    ["Rules", `\\mathcal L\\{\\dot f\\} = sF(s) - f(0),\\quad \\mathcal L\\{\\textstyle\\int_0^tf\\} = \\tfrac1sF(s),\\quad \\mathcal L\\{f_1 * f_2\\} = F_1F_2`, "Twice: $s^2F(s) - sf(0) - \\dot f(0)$.", "5.2"],
+    ["Blocks", `\\text{series } F_1F_2,\\qquad \\text{parallel } F_1 \\pm F_2,\\qquad \\text{negative feedback } \\frac{F}{1 + F}`, "With $H$ in the feedback path: $\\frac F{1 + FH}$.", "5.3"],
+    ["PID", `\\tau = K_p\\theta_d + K_i\\int_0^t\\theta_d\\,dt' + K_d\\dot\\theta_d,\\qquad G(s) = K_p + \\frac{K_i}s + K_ds`, "$\\theta_d = \\theta_v - \\theta$ is the error. $K_i = K_p/T_N$, $K_d = K_pT_V$.", "5.5"],
+    ["PD on one joint", `\\ddot\\theta_d + 2\\zeta\\omega_n\\dot\\theta_d + \\omega_n^2\\theta_d = 0,\\quad \\zeta = \\frac{b + K_d}{2\\sqrt{K_pM}},\\quad \\omega_n = \\sqrt{\\tfrac{K_p}M}`, "Critically damped: $\\zeta = 1$, $K_d = 2\\sqrt{K_pM} - b$.", "5.6"],
+    ["Poles", `s_{1,2} = -\\zeta\\omega_n \\pm \\omega_n\\sqrt{\\zeta^2 - 1}`, "Stable: all real parts negative.", "5.6"],
+    ["Impedance", `f = kx + d\\dot x + m\\ddot x,\\qquad F(s) = (k + ds + ms^2)X(s)`, "", "5.7"],
+  ]],
+  ["Motion planning", [
+    ["Cubic trajectory", `q(t) = a_3t^3 + a_2t^2 + a_1t + a_0`, "Four conditions: position and velocity at start and end.", "6.1"],
+    ["Free space", `C_{free} = C \\setminus C_{obs}`, "", "6.2"],
+    ["A*", `f(v) = g(v) + h(v),\\qquad h(v) \\le h^*(v)`, "Admissible $h$ → optimal path. $h = 0$: Dijkstra.", "6.5"],
+    ["Repulsion", `U_{rep} = \\tfrac12\\nu\\Big(\\frac1\\rho - \\frac1{\\rho_0}\\Big)^2,\\quad F_{rep} = \\nu\\Big(\\frac1\\rho - \\frac1{\\rho_0}\\Big)\\frac1{\\rho^2}\\frac{q - q_{obs}}{\\rho}`, "For $\\rho \\le \\rho_0$, otherwise 0.", "6.6"],
+    ["Attraction", `U_{attr} = \\tfrac12k\\|q - q_{goal}\\|^2,\\qquad F_{attr} = -k(q - q_{goal})`, "The robot follows $F = -\\nabla U$.", "6.6"],
+    ["RRT step", `q_{new} = q_{nn} + d\\,\\frac{q_s - q_{nn}}{\\|q_s - q_{nn}\\|}`, "If $q_s$ is farther than $d$, and the way is free.", "6.8"],
+    ["RRT* parent, rewire", `q_{min} = \\arg\\min_{q \\in Near}\\operatorname{cost}(q) + c(q, q_{new}),\\qquad \\operatorname{cost}(q_{new}) + c(q_{new}, q) \\lt \\operatorname{cost}(q)`, "If the second holds, $q_{new}$ becomes the parent of $q$.", "6.9"],
+    ["Retraction", `q_s \\leftarrow q_s - J^+(q_s)\\,\\Delta x_{err}`, "Projects a sample onto a constraint.", "6.10"],
+  ]],
+  ["Grasping", [
+    ["Friction cone", `\\|f_t\\| \\le \\mu f_n,\\qquad \\alpha = \\arctan\\mu`, "$\\alpha$: from the normal to the edge.", "7.1"],
+    ["Wrench", `w = \\begin{pmatrix}f\\\\ p \\times f\\end{pmatrix},\\qquad \\text{plane: } \\tau = p_xf_y - p_yf_x`, "$\\mathbb R^3$ in the plane, $\\mathbb R^6$ in space.", "7.2"],
+    ["Equilibrium", `\\exists\\,k \\ge 0:\\ Gk + w_{ext} = 0`, "Against one wrench.", "7.3"],
+    ["Force closure", `\\operatorname{rank}G = d\\ \\text{ and }\\ \\exists\\,k > 0:\\ Gk = 0`, "Against every wrench; the origin is strictly inside the convex hull of the wrenches.", "7.3"],
+    ["Form closure", `\\text{force closure with } \\mu = 0`, "Contacts: 4 in the plane, at least 7 in space.", "7.4"],
+    ["Quality", `\\text{GWS} = \\operatorname{conv}\\{w_i\\},\\qquad \\varepsilon = \\text{radius of the largest ball around } 0 \\text{ in the GWS}`, "Scale torques by $1/r$.", "7.5"],
+  ]],
 ];
 const ROB_TERMS = [
   ["Robot (VDI 2860)", "freely programmable, multifunctional manipulator with at least 3 independent axes, moving material, parts, tools along programmed, variable trajectories.", "0.1"],
@@ -471,6 +507,32 @@ const ROB_TERMS = [
   ["Injective / surjective", "at most one / at least one $\\theta$ for each $x$. Forward kinematics is in general neither.", "3.1"],
   ["Redundant robot", "more joints than task dimensions ($n > m$): infinitely many solutions, self-motion in the null space.", "3.5"],
   ["Null space", "$\\{\\dot\\theta : J\\dot\\theta = 0\\}$: joint motions that do not move the end effector.", "3.6"],
+  ["Forward / inverse dynamics", "forces → motion (simulation) / motion → forces (control).", "4.1"],
+  ["Generalized coordinates", "a minimum set of independent coordinates that describes the system completely.", "4.2"],
+  ["Coriolis and centrifugal forces", "velocity-dependent forces that couple the joints: products $\\dot q_i\\dot q_j$ and squares $\\dot q_i^2$.", "4.1"],
+  ["Closed loop", "the output is measured and fed back; without feedback it is open-loop control (Steuerung).", "5.1"],
+  ["Plant", "the process to be influenced (Regelstrecke).", "5.1"],
+  ["Transfer function", "output over input in the Laplace domain, $G(s) = Y(s)/U(s)$, for a linear time-invariant system at rest.", "5.3"],
+  ["Step response", "the output after a unit step at the input, $h(t) = \\mathcal L^{-1}\\{G(s)/s\\}$.", "5.3"],
+  ["Critically damped", "$\\zeta = 1$: as fast as possible without overshoot.", "5.6"],
+  ["Hybrid force/position control", "each Cartesian direction is controlled either in force or in position.", "5.7"],
+  ["Impedance control", "controls the relation between force and motion, like a spring–damper–mass system.", "5.7"],
+  ["Path / trajectory", "a curve without time / the curve with its time scaling $s(t)$.", "6.1"],
+  ["Free space", "all configurations without collision, $C_{free} = C \\setminus C_{obs}$.", "6.2"],
+  ["Complete algorithm", "finds a solution or reports in finite time that there is none.", "6.3"],
+  ["Probabilistically complete", "if a solution exists, the probability of finding it tends to 1 with time.", "6.3"],
+  ["Voronoi diagram", "divides the space by the nearest obstacle; the borders keep the largest distance.", "6.4"],
+  ["Visibility graph", "joins all obstacle corners that see each other; contains the shortest path in the plane.", "6.4"],
+  ["Admissible heuristic", "never overestimates the remaining cost.", "6.5"],
+  ["PRM", "probabilistic roadmap: random free samples joined to a graph once, for many queries.", "6.7"],
+  ["RRT", "rapidly-exploring random tree: grown from the start for one query.", "6.8"],
+  ["RRT*", "RRT with best parent and rewiring: asymptotically optimal.", "6.9"],
+  ["Wrench", "force and torque in one vector.", "7.2"],
+  ["Force closure", "the contacts can balance every external wrench.", "7.3"],
+  ["Form closure", "closure by geometry alone: force closure without friction.", "7.4"],
+  ["Grasp wrench space (GWS)", "convex hull of the contact wrenches.", "7.5"],
+  ["Medial axis", "the centres of all maximal inscribed balls.", "7.7"],
+  ["Power / precision grasp", "enclosing with many contacts, strong / with the fingertips, nimble.", "7.8"],
 ];
 
 function renderRobSheet() {

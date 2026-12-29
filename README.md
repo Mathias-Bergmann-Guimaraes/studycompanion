@@ -287,14 +287,20 @@ lecture and the exam. It is **still running** too: one chapter per slide set so 
 roll–pitch–yaw angles and gimbal lock, homogeneous transformations, quaternions and SLERP, dual
 quaternions), 2 *Kinematics* (configuration and task space, Denavit–Hartenberg, forward kinematics,
 the Jacobian for velocities and forces, singularities and manipulability, reachability maps and
-geometric models) and 3 *Inverse Kinematics* (the four cases of the 2-DoF arm, the geometric and the
-algebraic method, gradient descent, the pseudoinverse, damped least squares and the SVD) — 22 sections
-with drawings to play with (a frame turned about local or global axes, the four DH steps, a manipulability
-ellipse collapsing at a singularity, numerical IK walking across the slides' error map), traps and a
+geometric models), 3 *Inverse Kinematics* (the four cases of the 2-DoF arm, the geometric and the
+algebraic method, gradient descent, the pseudoinverse, damped least squares and the SVD),
+4 *Dynamics* (the equation of motion, generalized coordinates, Lagrange, the recursive Newton–Euler
+algorithm), 5 *Control* (the closed loop, Laplace, transfer elements, the DC motor, PID, damping and
+poles, hybrid and impedance control), 6 *Motion Planning* (trajectories, configuration space, graphs,
+A*, potential fields, PRM, RRT, RRT*, constraints and narrow passages) and 7 *Grasping* (friction
+cones, wrenches, force and form closure, the ε quality, grasp planning, the medial axis, taxonomies) —
+53 sections with drawings to play with (a frame turned about local or global axes, the four DH steps, a manipulability
+ellipse collapsing at a singularity, numerical IK walking across the slides' error map, a PD-controlled joint
+with its poles, planners that really run on a small map, planar grasps tested for closure), traps and a
 check (`robChecks`). **Home** has the semester plan from the "Lecture Content" slide: the slides give no
 dates for single lectures, so that column stays empty until one is announced, and each row shows the
 old-exam topics that belong to it. `ROB_CH_DONE` in `public/js/rob.js` is the last chapter given; a new
-chapter gets its number in `ROB_PLAN`, a file `rob-k4.js` …, a tab and a panel in `index.html` and its
+chapter gets its number in `ROB_PLAN`, a file `rob-k8.js` …, a tab and a panel in `index.html` and its
 tab in `courses.js`. The **Old exams** tab lists all 23 exams (the WS 15/16 test exam and WS 15/16 to
 SS 26) task by task, summarised in English, tagged by topic, with a points-per-topic grid, done ticks
 (`robExamDone`) and links to the page of each task in the exam and the sample solution
@@ -304,7 +310,7 @@ control, RRT/RRT*/A*/potential fields, wrenches and friction, camera model, filt
 each modelled on a real exam task but with new numbers and wording every time, so the real tasks stay
 unseen; numbers and choices are checked by the page, explanations marked against a model answer
 (`public/js/rob-tasks.js`, `robTaskSolved`). The **Mock exam** builds six tasks of about 10 points like
-the exams since WS 24/25 (about 60 points, 2 minutes a point), or one on chapters 0–3 only
+the exams since WS 24/25 (about 60 points, 2 minutes a point), or one on the chapters so far only
 (`public/js/rob-practice.js`, `robMock`). The PDFs are KIT's and **not in git** (`public/rob-exams/` is ignored): they
 keep their downloaded names (`E22_SS_2026_Exam.pdf`, `…_Sample-Solution.pdf`, `…_Answer-Sheet.pdf`);
 `tools/upload-exams.ps1 -RobFolder "<Previous Exams folder>"` copies them in.
@@ -321,7 +327,7 @@ numerical IK, A* …), which the plan puts in the same week.
 
 Today's share comes from what isn't passed yet and the days left: a finished course has until the end
 of its last planned week (or, once that has passed, until its exam's run-up starts), a running course
-until the end of this week, and in the run-up until the day before the exam. So the less time is
+until the end of this week (without the sections of a lecture week still to come), and in the run-up until the day before the exam. So the less time is
 left, the more a day. A day has room for two courses and up to three sections of each
 (`SP_COURSES_A_DAY` and `SP_SECTIONS_A_COURSE`): each morning the two courses that need the most a
 day to make their deadline get it, and the rest are listed under "Not today". Doing a course lowers

@@ -3703,6 +3703,48 @@ body[data-course="robotics1"] { --accent: var(--course-robotics); }
 .lw-svg .curve.rb-c-pinv { color: var(--rb-err); } .lw-svg .curve.rb-c-dls { color: var(--rb-th); }
 .lw-svg .rb-c-pinv-t { fill: var(--rb-err); } .lw-svg .rb-c-dls-t { fill: var(--rb-th); }
 .lw-svg .rb-grid { stroke: var(--border); stroke-width: 1; }
+/* Chapters 4 to 7: curves and their legend, block diagrams, the map of the planners, grasps. */
+.lw-svg .curve.rb-c-a { color: var(--rb-th); } .lw-svg .curve.rb-c-b { color: var(--c-time); } .lw-svg .curve.rb-c-c { color: var(--rb-err); }
+.rb-key { display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: center; }
+.rb-key em { font-style: normal; }
+.lw-ctrl > :is([data-only], .rb-ph, .rb-T, .rb-qd, .rb-c1, .rb-c2, .rb-c3, .rb-c4) { width: 100%; }
+.rb-key span { display: inline-flex; align-items: center; gap: 6px; }
+.rb-key i { width: 18px; height: 0; border-top: 3px solid var(--rb-th); }
+.rb-key .rb-k-b { border-color: var(--c-time); } .rb-key .rb-k-c { border-color: var(--rb-err); } .rb-key .rb-k-dash { border-top: 2px dashed var(--muted); }
+.lw-svg.rb-diagram { min-width: 520px; max-width: 760px; }
+.lw-svg .rb-block { fill: var(--surface-2); stroke: var(--text); stroke-width: 1.8; }
+.lw-svg .rb-block.hot { fill: color-mix(in srgb, var(--accent) 16%, var(--surface)); stroke: var(--accent); }
+.lw-svg .rb-blk-t { font-size: 13px; font-weight: 600; fill: var(--text); }
+.arr.rb-wire { color: var(--text); }
+.lw-svg .rb-area { fill: color-mix(in srgb, var(--rb-th) 22%, transparent); }
+.lw-svg .rb-half { fill: color-mix(in srgb, var(--c-object) 10%, transparent); }
+.lw-svg .rb-pole { fill: none; stroke: var(--rb-err); stroke-width: 3; stroke-linecap: round; }
+.lw-svg .rb-obst { fill: color-mix(in srgb, var(--muted) 45%, var(--surface)); stroke: var(--muted); stroke-width: 1.5; }
+.lw-svg .rb-cobs { fill: color-mix(in srgb, var(--muted) 50%, var(--surface)); }
+.lw-svg .rb-hitpt { fill: var(--rb-err); stroke: var(--surface); stroke-width: 2; }
+.lw-svg .rb-tree { stroke: var(--accent); stroke-width: 1.2; opacity: .6; }
+.lw-svg .rb-new { stroke: var(--rb-th); stroke-width: 3.5; } .lw-svg .rb-bad { stroke: var(--rb-err); stroke-width: 3; stroke-dasharray: 4 3; }
+.lw-svg .rb-node { fill: var(--accent); }
+.lw-svg .rb-vor { fill: var(--accent); opacity: .65; }
+.lw-svg .rb-route { fill: none; stroke: var(--rb-th); stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
+.lw-svg .rb-route.smooth { stroke: var(--rb-goal); }
+.lw-svg .rb-qcell { fill: none; stroke: var(--border); stroke-width: .8; }
+.lw-svg .rb-qcell.occ { fill: color-mix(in srgb, var(--rb-err) 40%, transparent); } .lw-svg .rb-qcell.mix { fill: color-mix(in srgb, var(--rb-err) 20%, transparent); }
+.lw-svg .rb-bridge { stroke: var(--rb-goal); stroke-width: 1.5; opacity: .7; }
+.lw-svg .rb-manif { fill: none; stroke: var(--rb-goal); stroke-width: 3.5; stroke-linecap: round; }
+.lw-svg.rb-astar { max-width: 270px; }
+.rb-astar .rb-ag { cursor: pointer; } .lw-svg.rb-astar .tick-t { font-size: 10px; }
+.rb-astar .rb-ag rect { fill: var(--surface-2); stroke: var(--border); stroke-width: 1.5; }
+.rb-astar .rb-ag.hard rect { fill: color-mix(in srgb, var(--rb-th) 24%, var(--surface)); }
+.rb-astar .rb-ag.open rect { stroke: var(--c-object); stroke-width: 3; } .rb-astar .rb-ag.closed rect { stroke: var(--muted); stroke-width: 3; }
+.rb-astar .rb-ag.cur rect { stroke: var(--rb-goal); stroke-width: 4; } .rb-astar .rb-ag.path rect { stroke: var(--accent); stroke-width: 4; }
+.lw-svg .rb-cone { fill: color-mix(in srgb, var(--c-object) 28%, transparent); stroke: var(--c-object); stroke-width: 1.5; }
+.lw-svg .rb-finger { fill: var(--surface-2); stroke: var(--text); stroke-width: 1.5; }
+.lw-svg .rb-facet { fill: color-mix(in srgb, var(--accent) 12%, transparent); stroke: var(--accent); stroke-width: 1; stroke-linejoin: round; }
+.lw-svg .rb-facet.bad { fill: color-mix(in srgb, var(--rb-err) 10%, transparent); stroke: var(--rb-err); }
+.lw-svg .rb-ball { fill: color-mix(in srgb, var(--rb-goal) 22%, transparent); stroke: var(--rb-goal); stroke-width: 2; }
+.cap2 { margin: 0 0 4px; text-align: center; }
+.gk-two.rb-even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .rb-slots { margin: 8px 0 12px; padding-left: 1.4em; display: grid; gap: 4px; }
 .rb-slots .len-topic { font-size: .72rem; margin-left: 4px; }
 

@@ -23,37 +23,37 @@
 const STUDY_PLAN = [
   {
     from: "2026-11-16", to: "2026-11-22", name: "W47", phase: "NuMa while the lectures build up",
-    lec: [["gki", "VL 4 Neuronale Netze I", ["4.1", "4.2", "4.3", "4.4", "4.5"]], ["robotics1", "Catch up on 0–3 if behind; Dynamics starts"], ["len", "This week's lecture and its Übungsaufgaben"]],
+    lec: [["gki", "VL 4 Neuronale Netze I", ["4.1", "4.2", "4.3", "4.4", "4.5"]], ["robotics1", "Catch up on 0–3 if behind; Dynamics starts", ["4.1", "4.2"]], ["len", "This week's lecture and its Übungsaufgaben"]],
     main: [["numa", "LR, Cholesky, Householder and QR", ["2.1", "2.2", "2.3"]]],
     bridge: [["Solve one LEN mesh or nodal task with LR instead of Cramer", []],
       ["Rotations are orthogonal matrices; a Householder matrix is one too, but a reflection", [["robotics1", "1.2"], ["robotics1", "1.3"]]]],
   },
   {
     from: "2026-11-23", to: "2026-11-29", name: "W48", phase: "NuMa while the lectures build up",
-    lec: [["gki", "VL 5 Backpropagation, optimisers", ["5.1", "5.2", "5.3", "5.4", "5.5"]], ["robotics1", "Dynamics"], ["len", "This week's lecture"]],
+    lec: [["gki", "VL 5 Backpropagation, optimisers", ["5.1", "5.2", "5.3", "5.4", "5.5"]], ["robotics1", "Dynamics", ["4.3", "4.4", "4.5", "4.6"]], ["len", "This week's lecture"]],
     main: [["numa", "Condition, least squares, SVD", ["2.4", "2.5", "2.6"]]],
     bridge: [["Normal equation and ridge again, right after NuMa 2.5", [["gki", "2.2"], ["gki", "2.5"]]],
       ["Manipulability, pseudoinverse and damped least squares: the SVD at work", [["robotics1", "2.5"], ["robotics1", "3.5"], ["robotics1", "3.6"]]]],
   },
   {
     from: "2026-11-30", to: "2026-12-06", name: "W49", phase: "NuMa while the lectures build up",
-    lec: [["gki", "VL 6 Generalisierung, Ensembles", ["6.1", "6.2", "6.3", "6.4", "6.5", "6.6"]], ["robotics1", "Control"], ["len", "This week's lecture"]],
+    lec: [["gki", "VL 6 Generalisierung, Ensembles", ["6.1", "6.2", "6.3", "6.4", "6.5", "6.6"]], ["robotics1", "Control", ["5.1", "5.2", "5.3", "5.4"]], ["len", "This week's lecture"]],
     main: [["numa", "Newton in 1-D and N-D, applications", ["3.1", "3.2", "3.3"]]],
     bridge: [["Numerical IK is Newton with the Jacobian", [["robotics1", "2.4"], ["robotics1", "3.4"]]],
-      ["Robotics' transfer functions use LEN's complex AC", []]],
+      ["Robotics' transfer functions use LEN's complex AC", [["robotics1", "5.3"], ["robotics1", "5.4"]]]],
   },
   {
     from: "2026-12-07", to: "2026-12-13", name: "W50", phase: "NuMa while the lectures build up",
-    lec: [["gki", "VL 7 PCA, k-Means", ["7.1", "7.2", "7.3", "7.4", "7.5"]], ["robotics1", "Control, then Motion Planning"], ["len", "This week's lecture"]],
+    lec: [["gki", "VL 7 PCA, k-Means", ["7.1", "7.2", "7.3", "7.4", "7.5"]], ["robotics1", "Control, then Motion Planning", ["5.5", "5.6", "5.7", "6.1", "6.2", "6.3"]], ["len", "This week's lecture"]],
     main: [["numa", "Eigenvalues; Jacobi, Gauß-Seidel and cg", ["6.1", "6.2", "6.3", "7.1", "7.2"]]],
     bridge: [["Eigenvalues the same week as GKI's PCA lecture", [["gki", "7.1"], ["gki", "7.2"]]],
       ["cg against steepest descent, next to gradient descent", [["gki", "3.5"]]]],
   },
   {
     from: "2026-12-14", to: "2026-12-20", name: "W51", phase: "NuMa while the lectures build up",
-    lec: [["gki", "VL 8 GMM und EM", ["8.1", "8.2", "8.3", "8.4", "8.5"]], ["robotics1", "Motion Planning"], ["len", "This week's lecture"]],
+    lec: [["gki", "VL 8 GMM und EM", ["8.1", "8.2", "8.3", "8.4", "8.5"]], ["robotics1", "Motion Planning", ["6.4", "6.5", "6.6", "6.7", "6.8", "6.9", "6.10"]], ["len", "This week's lecture"]],
     main: [["numa", "Interpolation and splines, sparse matrices", ["4.1", "4.2", "4.3", "4.4", "7.3"]]],
-    bridge: [["A* and BFS for Robotics: do GKI's search tasks now, they count for VL 14", []]],
+    bridge: [["A* and BFS for Robotics: do GKI's search tasks now, they count for VL 14", [["robotics1", "6.5"]]]],
   },
   {
     from: "2026-12-21", to: "2026-12-27", name: "W52", phase: "Holiday break", brk: true,
@@ -75,7 +75,7 @@ const STUDY_PLAN = [
   },
   {
     from: "2027-01-11", to: "2027-01-17", name: "W2", phase: "ProPa while the lectures finish",
-    lec: [["gki", "VL 10 RNNs, Transformer"], ["robotics1", "Grasping"], ["len", "This week's lecture"]],
+    lec: [["gki", "VL 10 RNNs, Transformer"], ["robotics1", "Grasping", ["7.1", "7.2", "7.3", "7.4", "7.5", "7.6", "7.7", "7.8"]], ["len", "This week's lecture"]],
     main: [["propa", "Lean 3 Scaling up", ["3.1", "3.2", "3.3", "3.4"]], ["numa", "One old exam"]],
     bridge: [],
   },
@@ -101,7 +101,7 @@ const STUDY_PLAN = [
     from: "2027-02-08", to: "2027-02-14", name: "W6", phase: "ProPa while the lectures finish",
     lec: [["gki", "VL 14 Suche, Logik, Planung"], ["robotics1", "The last slides"], ["len", "The last lectures and a second mock exam"]],
     main: [["propa", "Design by Contract: all of ProPa done", ["8.1", "8.2", "8.3"]], ["numa", "First mock exam"]],
-    bridge: [["A* and planning in VL 14: already learnt in Robotics", []]],
+    bridge: [["A* and planning in VL 14: already learnt in Robotics", [["robotics1", "6.5"]]]],
   },
   // Exam season: the days up to each exam, ending with the exam (`exam`).
   {
@@ -168,7 +168,8 @@ const spSec = (course, id) => (SP_COURSES[course] ? SP_COURSES[course].secs().fi
 // - a finished course (NuMa, ProPa): the end of the week its last section is planned in; once
 //   that has passed with sections left, the day before its exam's run-up (`exam` entry) starts;
 // - a running course (GKI, Robotics I, LEN): every section on the site by the end of this week,
-//   at the lecture's pace (only taught sections are on the site);
+//   at the lecture's pace. A section whose own lecture week is still to come (Robotics' Grasping:
+//   its slides are out early) waits for that week;
 // - in its exam's run-up: the day before the exam.
 // So the less time is left, the more a day. A day has room for two courses (spTodayPlan picks
 // them). The day's share is fixed when the day starts (spToday in the store), so passing a
@@ -178,7 +179,7 @@ const spAdd = (s, n) => { const d = examDay(s); d.setDate(d.getDate() + n); retu
 const spRunning = (c) => STUDY_PLAN.some((w) => !w.exam && w.lec.some(([x]) => x === c));
 
 // A course's sections in the order the plan takes them, each with the end of its plan week
-// (null for a section the plan doesn't name: the running courses' earlier lectures), then the rest.
+// (null for a section the plan doesn't name), then the rest; a running course's in lecture order.
 function spOrder(c) {
   const due = new Map();
   for (const w of STUDY_PLAN) {
@@ -189,8 +190,8 @@ function spOrder(c) {
   const all = SP_COURSES[c].secs();
   const named = [...due.keys()].map((id) => all.find((s) => s.id === id)).filter(Boolean);
   const rest = all.filter((s) => !due.has(s.id));
-  // A running course's earlier lectures come first: they were due already.
-  return (spRunning(c) ? [...rest, ...named] : [...named, ...rest]).map((s) => ({ s, due: due.get(s.id) || null }));
+  // A running course goes in the lecture's order (its later chapters build on the earlier ones).
+  return (spRunning(c) ? all : [...named, ...rest]).map((s) => ({ s, due: due.get(s.id) || null }));
 }
 
 // One course's pace today, or null when its exam is past or it has none.
@@ -199,7 +200,8 @@ function spPace(c) {
   if (!SP_COURSES[c] || !course || !course.exam || daysUntil(course.exam) < 0) return null;
   const today = dayStr();
   const order = spOrder(c);
-  const left = order.filter(({ s }) => !SP_COURSES[c].passed(s));
+  const ahead = new Set(spRunning(c) ? STUDY_PLAN.filter((w) => w.from > today).flatMap((w) => w.lec).filter(([x]) => x === c).flatMap(([, , secs]) => secs || []) : []);
+  const left = order.filter(({ s }) => !SP_COURSES[c].passed(s) && !ahead.has(s.id));
   const run = STUDY_PLAN.find((w) => w.exam === c);
   const sprint = run ? run.from : spAdd(course.exam, -7);
   const hard = spAdd(sprint, -1);
@@ -285,9 +287,9 @@ const SP_OVERLAPS = [
     why: "Rotations are orthogonal with det +1, so R⁻¹ = Rᵀ. A Householder matrix is orthogonal too, but det −1: a reflection. Robotics chapter 1 is most of CG's transformations." },
   { title: "Linear systems in circuits", links: [["len", "Mesh and nodal analysis"], ["numa", ["2.1", "2.2"]]],
     why: "LEN solves its mesh and node equations with Cramer's rule. A resistor network's nodal matrix is symmetric positive definite, so Cholesky works too." },
-  { title: "Transfer functions and control", links: [["len", "Complex AC, Bode plots"], ["robotics1", "Control"], ["sus", "Signale und Systeme (17 Mar)"]],
+  { title: "Transfer functions and control", links: [["len", "Complex AC, Bode plots"], ["robotics1", ["5.2", "5.3", "5.4"]], ["sus", "Signale und Systeme (17 Mar)"]],
     why: "Robotics' control tasks ask for a plant's transfer function and step responses, with LEN's tools. SuS is built on them." },
-  { title: "Search and planning", same: true, links: [["robotics1", "Motion Planning (A*), Task Planning (STRIPS)"], ["gki", "VL 14 (8 Feb)"]],
+  { title: "Search and planning", same: true, links: [["robotics1", ["6.5"]], ["robotics1", "Task Planning (STRIPS)"], ["gki", "VL 14 (8 Feb)"]],
     why: "Robotics teaches A* and symbolic planning weeks before GKI's last lecture, so VL 14 becomes revision. The one place the overlap lets you get ahead of GKI." },
   { title: "Convolution and filtering", links: [["gki", ["9.1", "9.2"]], ["robotics1", "Robot Vision"]],
     why: "Both exams have you slide a kernel over a small grey image. Robotics asks you to tell convolution (kernel flipped) from correlation; CNNs compute correlation." },

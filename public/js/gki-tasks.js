@@ -1,6 +1,6 @@
 // GKI exam tasks: whole tasks like the old exams' (gki-exams.js), several parts each, written in our
 // own words, with new numbers every time. Used one at a time by Practice and put together by the mock
-// exam (gki-mock.js). They cover the whole lecture: the topics of VL 1–3 in depth, and already the
+// exam (gki-mock.js). They cover the whole lecture: the topics taught so far in depth, and already the
 // computing tasks the old exams always have (A*, Q-learning, value iteration, HMM filtering, Bayes
 // nets, k-means, EM, PCA, CNN sizes, backpropagation, RNN parameters).
 //
@@ -415,6 +415,23 @@ gkTask({
 /* ================================================================ Neuronale Netze (VL 4/5) */
 
 gkTask({
+  id: "optstep", topic: "opt", name: "Momentum: zwei Schritte von Hand", likeText: "VL 5; vgl. WS 25/26, Aufgabe 2",
+  make() {
+    const w0 = nmPick([2, 4, 6, 8]), eta = nmQ(1, nmPick([2, 4])), b = nmQ(1, 2), g0 = nmQ(w0);
+    const v1 = g0, w1 = nmQ(w0).sub(eta.mul(v1)), v2 = b.mul(v1).add(w1), w2 = w1.sub(eta.mul(v2));
+    return {
+      intro: `<p>Loss $L(w) = \\frac12w^2$, Gradient $g = w$, Start $w_0 = ${w0}$, Lernrate $\\eta = ${eta.tex()}$. Momentum in der Form $v \\leftarrow \\beta v + g$, $w \\leftarrow w - \\eta v$ mit $\\beta = \\frac12$ und $v_0 = 0$.</p>`,
+      parts: [
+        nmVal("Erster Schritt: $w_1$.", qs(w1), 1, `$v_1 = ${v1.tex()}$, $w_1 = ${w0} - ${eta.tex()}\\cdot ${v1.tex()} = ${w1.tex()}$.`),
+        nmVal("Zweiter Schritt: $v_2$; $w_2$.", ql([v2, w2]), 3, `$v_2 = \\frac12\\cdot ${v1.tex()} + ${w1.tex()} = ${v2.tex()}$, $w_2 = ${w1.tex()} - ${eta.tex()}\\cdot ${v2.tex()} = ${w2.tex()}$.`),
+        nmMC("Wozu dient Momentum?", ["Es mittelt über vergangene Gradienten: weniger Zickzack, schneller in gleichbleibender Richtung", "Es passt die Lernrate jedes Parameters an", "Es macht jeden Loss konvex", "Es ersetzt den Gradienten"], 1, "Die Anpassung je Parameter macht RMSProp."),
+        nmMC("Was kombiniert Adam?", ["Momentum und die RMSProp-Skalierung, mit Bias-Korrektur", "Momentum und Dropout", "RMSProp und Batch-Normalisierung", "Gradientenabstieg und Newton"], 1, "Mittelwerte von $g$ und $g^2$, am Anfang korrigiert, weil sie bei 0 starten."),
+      ],
+    };
+  },
+});
+
+gkTask({
   id: "mlpparams", topic: "nn", name: "Parameter eines MLP zählen", like: "24-ss/2",
   make() {
     const d = nmPick([10, 20, 100, 784, 1000]), hs = shuffle([50, 100, 200, 500]).slice(0, rint(2, 3)), k = nmPick([1, 10]);
@@ -579,6 +596,24 @@ gkTask({
 /* ================================================================ GMM und EM (VL 8) */
 
 gkTask({
+  id: "vaeterm", topic: "dimred", name: "VAE: Reparametrisierung und KL-Term", likeText: "VL 8; vgl. SS 26, Aufgabe 3",
+  make() {
+    const mu = [nmPick([-3, -2, -1, 1, 2, 3]), rint(-2, 2)], eps = [nmPick([-2, -1, 1, 2]), nmPick([-1, 1])];
+    const z = mu.map((m, i) => m + eps[i]), kl = nmQ(mu[0] ** 2 + mu[1] ** 2, 2);
+    const v = (a) => `\\begin{pmatrix}${a[0]}\\\\${a[1]}\\end{pmatrix}`;
+    return {
+      intro: `<p>Der Encoder eines VAE gibt für ein Bild $\\mu = ${v(mu)}$ und $\\sigma = ${v([1, 1])}$ aus. Der Prior ist $\\mathcal N(0, I)$, gezogen wurde $\\varepsilon = ${v(eps)}$.</p>`,
+      parts: [
+        nmVal("Berechnen Sie den Code $z$ (zwei Werte).", ql(z), 2, `$z = \\mu + \\sigma\\odot\\varepsilon = (${z.join(",\\ ")})$.`),
+        nmVal("Berechnen Sie $\\mathrm{KL} = \\frac12\\sum_j(\\sigma_j^2 + \\mu_j^2 - \\ln\\sigma_j^2 - 1)$.", qs(kl), 2, `Bei $\\sigma_j = 1$ bleibt $\\frac12(\\mu_1^2 + \\mu_2^2) = ${kl.tex()}$.`),
+        nmMC("Wozu dient die Reparametrisierung?", ["Der Zufall steckt in ε, so dass Gradienten bis in den Encoder fließen", "Sie macht den KL-Term null", "Sie ersetzt den Decoder", "Sie sorgt für positive Codes"], 1, "Durch das Ziehen selbst kann man nicht ableiten."),
+        nmMC("Was passiert, wenn man nur den KL-Term minimiert?", ["Alle Codes gleichen dem Prior, der Decoder kann Bilder nicht mehr unterscheiden", "Die Rekonstruktion wird perfekt", "Das Netz wird zur PCA", "Die Codes liegen weit verstreut"], 1, "Nur Rekonstruktion dagegen gibt einen gewöhnlichen, ungeordneten Autoencoder."),
+      ],
+    };
+  },
+});
+
+gkTask({
   id: "em", topic: "dens", name: "Ein EM-Schritt für ein GMM", like: "2324-ws/6",
   make() {
     let xs, N1, N2;
@@ -606,6 +641,25 @@ gkTask({
 });
 
 /* ================================================================ CNNs (VL 9) */
+
+gkTask({
+  id: "iou", topic: "cnn", name: "Detektion: IoU und Non-Maximum Suppression", likeText: "VL 9; vgl. WS 25/26, Aufgabe 6",
+  make() {
+    const w = nmPick([4, 5, 6]), h = nmPick([2, 3, 4]), dx = rint(1, w - 1), dy = rint(0, h - 1);
+    const I = (w - dx) * (h - dy), iou = nmQ(I, 2 * w * h - I), hit = 2 * I >= 2 * w * h - I;
+    const s = shuffle([0.9, 0.8, 0.6]), names = ["P", "Q", "R"], best = names[s.indexOf(0.9)], rest = names.filter((n) => n !== best);
+    return {
+      intro: `<p>Boxen als (links, oben, rechts, unten). Wahre Box $A = (0; 0; ${w}; ${h})$, vorhergesagte Box $B = (${dx}; ${dy}; ${w + dx}; ${h + dy})$.</p>`,
+      parts: [
+        nmVal("Wie groß ist die Schnittfläche?", qs(I), 1, `$${w - dx}\\cdot ${h - dy} = ${I}$.`),
+        nmVal("Berechnen Sie die IoU (Bruch erlaubt).", qs(iou), 2, `$\\frac{${I}}{${w * h} + ${w * h} - ${I}} = ${iou.tex()}$.`),
+        nmMC("Zählt $B$ bei der Schwelle $0{,}5$ als Treffer?", hit ? ["Ja, IoU ≥ 0,5", "Nein, IoU < 0,5"] : ["Nein, IoU < 0,5", "Ja, IoU ≥ 0,5"], 1, `IoU $\\approx ${gt(I / (2 * w * h - I), 2)}$.`),
+        nmVal(`Drei Boxen derselben Klasse haben die Scores ${names.map((n, i) => `${n}: ${nmD(s[i], 1)}`).join(", ")}. IoU(${best}, ${rest[0]}) = 0,7, IoU(${best}, ${rest[1]}) = 0,1, IoU(${rest[0]}, ${rest[1]}) = 0,2. Welche bleiben nach NMS mit Schwelle 0,5? (Buchstaben)`, gkLetters([best, rest[1]].sort()), 2, `${best} hat den höchsten Score und bleibt; ${rest[0]} überlappt sie zu stark und fällt weg; ${rest[1]} bleibt.`),
+        nmMC("Warum reicht semantische Segmentierung nicht, um Objekte zu zählen?", ["Berührende Objekte derselben Klasse verschmelzen zu einer Fläche", "Sie kennt keine Klassen", "Sie gibt nur ein Label pro Bild", "Sie braucht Boxen als Eingabe"], 1, "Dafür braucht man Detektion oder Instanzsegmentierung."),
+      ],
+    };
+  },
+});
 
 gkTask({
   id: "cnnshape", topic: "cnn", name: "CNN: Ausgabegrößen und Gewichte", like: "2425-ws/4",

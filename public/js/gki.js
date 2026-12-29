@@ -1,13 +1,13 @@
 // The GKI course (Grundlagen der Künstlichen Intelligenz, WS 26/27, Benjamin Schäfer and Gerhard
-// Neumann). The lecture is still running: this is built from the first three lectures (VL 1–3), the
+// Neumann). The lecture is still running: this is built from the first nine lectures (VL 1–9), the
 // second exercise sheet and the old exams from WS 22/23 to SS 26. Like the lecture, it is in German.
 // When more lectures come, raise GKI_VL_DONE and add their chapters to GKI_CHAPTERS (a new file
-// gki-k4.js …, a tab and a panel in index.html): the old exams, the tasks and the mock exam already
+// gki-k10.js …, a tab and a panel in index.html): the old exams, the tasks and the mock exam already
 // cover the whole lecture and mark what hasn't been taught yet.
 //
 // This file has what every GKI page uses: the lecture plan, progress and the check at the end of
 // each section, the chapter pages, Home, the Formelsammlung tab and the card on the course picker.
-// The chapters are in gki-k1.js, gki-k2.js and gki-k3.js; the old exams in gki-exams.js, the exam
+// The chapters are in gki-k1.js … gki-k9.js; the old exams in gki-exams.js, the exam
 // tasks in gki-tasks.js, Practice and the mock exam in gki-mock.js.
 //
 // It reuses NuMa's formulas and plots (tx, nmD, nmQ, nmFrame, KaTeX's $…$ via nmTypeset), LEN's
@@ -20,7 +20,7 @@
 
 const GKI_CHAPTERS = [];
 // Lectures given so far. Topics of later lectures are marked "kommt in VL …".
-const GKI_VL_DONE = 3;
+const GKI_VL_DONE = 9;
 
 // The semester plan from VL 1: [VL, date, topic, lecturer].
 const GKI_PLAN = [
@@ -212,7 +212,7 @@ function renderGkiHome() {
       <h1>Grundlagen der <span class="accent">KI</span></h1>
       <p>Die Vorlesung zum Wiederholen, Vorlesung für Vorlesung: jedes Thema kurz gesagt, die Formeln aus den Folien, Zeichnungen
         zum Ausprobieren — eine Gerade, die sich an Punkte anpasst, die man verschiebt, eine Schwelle, die Precision und Recall verschiebt,
-        Gradientenabstieg Schritt für Schritt —, die typischen Fallen und ein Kurztest pro Abschnitt.</p>
+        Gradientenabstieg Schritt für Schritt, ein kleines Netz zum Durchrechnen, k-Means und EM zum Klicken —, die typischen Fallen und ein Kurztest pro Abschnitt.</p>
       <p class="small">Die Vorlesung läuft noch: Bisher sind <b>VL 1–${GKI_VL_DONE}</b> da. Die Altklausuren, die Übungsaufgaben und die
         Probeklausur decken aber schon den ganzen Stoff ab; was noch nicht dran war, ist markiert. Klausur ${examWhenDE("gki")}, 90 Minuten.</p>
       <div class="home-actions">
@@ -290,7 +290,7 @@ function gkiCourseCardHTML(c) {
       <span class="course-mark short len-mark" aria-hidden="true">${c.mark}</span>
       <div class="course-body">
         <h2 lang="de">${c.name}</h2>
-        <p class="muted" lang="de">Regression, Wahrscheinlichkeit und Maximum Likelihood, Klassifikation und Gradientenabstieg — mit Zeichnungen
+        <p class="muted" lang="de">Regression, Klassifikation, neuronale Netze und Backpropagation, Generalisierung, PCA, k-Means, GMM und CNNs — mit Zeichnungen
           zum Ausprobieren und Aufgaben wie in den Altklausuren. Die Vorlesung läuft noch: VL 1–${GKI_VL_DONE} sind da.</p>
       </div>
       <div class="course-side">
@@ -365,6 +365,43 @@ const GKI_SHEET = [
     ["Softmax", `p_k = \\frac{\\exp(a_k)}{\\sum_{j=1}^K \\exp(a_j)},\\qquad a_k = w_k^\\top x + b_k`, "Für $K = 2$: $p_1 = \\sigma(a_1 - a_2)$.", "3.6"],
     ["Kreuzentropie", `l_i = -\\sum_{k=1}^K y_{i,k}\\ln p_{i,k} = -\\ln p_{i,\\text{wahr}},\\qquad \\frac{\\partial l_i}{\\partial a_{i,k}} = p_{i,k} - y_{i,k}`, "One-hot-Ziel $y_i$.", "3.6"],
   ]],
+  ["Neuronale Netze", [
+    ["Schicht", `z^{(l)} = W^{(l)}h^{(l-1)} + b^{(l)},\\qquad h^{(l)} = \\varphi\\big(z^{(l)}\\big),\\quad h^{(0)} = x`, "$W^{(l)}$: Ausgänge × Eingänge.", "4.1"],
+    ["Parameter einer Schicht", `(n_{\\text{ein}} + 1)\\cdot n_{\\text{aus}}`, "Mit Bias.", "4.1"],
+    ["ReLU, tanh", `\\mathrm{ReLU}(z) = \\max(0, z),\\qquad \\tanh'(z) = 1 - \\tanh^2(z)`, "$\\mathrm{ReLU}'(z) = 1$ für $z > 0$, sonst 0. $\\sigma' \\le \\frac14$.", "4.2"],
+    ["Schichtfehler", `\\delta^{(L)} = \\frac{\\partial L}{\\partial z^{(L)}},\\qquad \\delta^{(l)} = \\big(W^{(l+1)}\\big)^\\top\\delta^{(l+1)}\\odot\\varphi'\\big(z^{(l)}\\big)`, "Sigmoid + BCE, Softmax + CE oder linear + $\\frac12(\\hat y - y)^2$: $\\delta^{(L)} = \\hat y - y$.", "5.1"],
+    ["Gradienten", `\\frac{\\partial L}{\\partial W^{(l)}} = \\delta^{(l)}\\big(h^{(l-1)}\\big)^\\top,\\qquad \\frac{\\partial L}{\\partial b^{(l)}} = \\delta^{(l)}`, "Alle erst mit den alten Gewichten berechnen, dann aktualisieren.", "5.1"],
+    ["Adam", `m = \\beta_1m + (1 - \\beta_1)g,\\quad v = \\beta_2v + (1 - \\beta_2)g^2,\\quad w \\leftarrow w - \\eta\\,\\frac{\\hat m}{\\sqrt{\\hat v} + \\epsilon}`, "$\\hat m = \\frac{m}{1 - \\beta_1^t}$, $\\hat v = \\frac{v}{1 - \\beta_2^t}$. Momentum plus RMSProp.", "5.4"],
+  ]],
+  ["Generalisierung", [
+    ["Bias-Varianz-Zerlegung", `\\mathbb E\\big[(y - \\hat f(x))^2\\big] = \\text{Bias}^2 + \\text{Varianz} + \\sigma^2`, "$\\sigma^2$: Rauschen, nicht zu verringern.", "6.2"],
+    ["L1, L2", `L_\\lambda = L + \\lambda\\|w\\|_1,\\qquad L_\\lambda = L + \\frac\\lambda2\\|w\\|_2^2`, "L1 setzt Gewichte genau auf null, L2 schrumpft sie.", "6.4"],
+    ["Varianz eines Mittels", `\\mathrm{Var}\\Big[\\frac1M\\sum_m\\hat f_m\\Big] = \\rho\\sigma^2 + \\frac{1 - \\rho}{M}\\sigma^2`, "$\\rho$: Korrelation der Modelle. Darum zufällige Merkmale im Random Forest.", "6.5"],
+  ]],
+  ["PCA und k-Means", [
+    ["Kovarianzmatrix", `S = \\frac1N\\sum_{i=1}^N(x_i - \\bar x)(x_i - \\bar x)^\\top,\\qquad Su_j = \\lambda_ju_j`, "Hauptkomponenten: Eigenvektoren zu den größten Eigenwerten.", "7.1"],
+    ["Projektion, Rekonstruktion", `z = U_M^\\top(x - \\bar x),\\qquad \\hat x = \\bar x + U_Mz`, "", "7.1"],
+    ["Erklärte Varianz", `\\frac{\\sum_{j=1}^M\\lambda_j}{\\sum_{j=1}^D\\lambda_j}`, "Mittlerer Rekonstruktionsfehler: die Summe der übrigen $\\lambda_j$.", "7.2"],
+    ["k-Means", `\\mathrm{SSD} = \\sum_{i=1}^N\\|x_i - c_{z_i}\\|^2,\\qquad z_i = \\arg\\min_k\\|x_i - c_k\\|^2,\\qquad c_k = \\frac{1}{|C_k|}\\sum_{i \\in C_k}x_i`, "Kein Schritt vergrößert die SSD; nur ein lokales Optimum.", "7.4"],
+  ]],
+  ["Dichten, GMM und VAE", [
+    ["Histogramm", `p(x) \\approx \\frac{K}{N\\,V}`, "$K$ von $N$ Punkten in einer Zelle mit Volumen $V$.", "8.1"],
+    ["GMM", `p(x) = \\sum_{k=1}^K\\pi_k\\,\\mathcal N(x \\mid \\mu_k, \\Sigma_k),\\qquad \\sum_k\\pi_k = 1`, "", "8.2"],
+    ["E-Schritt", `r_{ik} = \\frac{\\pi_k\\,\\mathcal N(x_i \\mid \\mu_k, \\Sigma_k)}{\\sum_j\\pi_j\\,\\mathcal N(x_i \\mid \\mu_j, \\Sigma_j)}`, "", "8.3"],
+    ["M-Schritt", `N_k = \\sum_ir_{ik},\\quad \\pi_k = \\frac{N_k}{N},\\quad \\mu_k = \\frac{1}{N_k}\\sum_ir_{ik}x_i,\\quad \\Sigma_k = \\frac{1}{N_k}\\sum_ir_{ik}(x_i - \\mu_k)(x_i - \\mu_k)^\\top`, "Die Log-Likelihood fällt nie.", "8.3"],
+    ["BIC", `\\mathrm{BIC} = -2\\,\\ell(\\hat\\theta) + N_{\\text{param}}\\ln N`, "Kleiner ist besser.", "8.3"],
+    ["ELBO", `\\ln p_\\theta(x) = \\mathbb E_q\\Big[\\ln\\frac{p_\\theta(x, z)}{q(z)}\\Big] + \\mathrm{KL}\\big(q(z)\\,\\|\\,p_\\theta(z \\mid x)\\big)`, "KL $\\ge 0$, nicht symmetrisch.", "8.4"],
+    ["VAE-Loss", `\\mathbb E_{q_\\phi}\\big[-\\ln p_\\theta(x \\mid z)\\big] + \\mathrm{KL}\\big(q_\\phi(z \\mid x)\\,\\|\\,p(z)\\big),\\qquad z = \\mu_\\phi + \\sigma_\\phi\\odot\\varepsilon`, "$\\mathrm{KL} = \\frac12\\sum_j(\\sigma_j^2 + \\mu_j^2 - \\ln\\sigma_j^2 - 1)$ für den Prior $\\mathcal N(0, I)$.", "8.5"],
+  ]],
+  ["CNNs", [
+    ["Convolution", `Z_{ij} = b + \\sum_m\\sum_nK_{mn}\\,X_{i+m,\\,j+n}`, "Genau genommen eine Kreuzkorrelation.", "9.1"],
+    ["Ausgabegröße", `n_{\\text{out}} = \\Big\\lfloor\\frac{n + 2p - d(k - 1) - 1}{s}\\Big\\rfloor + 1`, "Padding $p$, Stride $s$, Dilation $d$.", "9.2"],
+    ["Rezeptives Feld", `r_l = r_{l-1} + (k_l - 1)\\,j_{l-1},\\qquad j_l = s_l\\,j_{l-1},\\qquad r_0 = j_0 = 1`, "", "9.2"],
+    ["Parameter", `(k_Hk_WC_{\\text{in}} + 1)\\,C_{\\text{out}}`, "Unabhängig von der Bildgröße. Pooling: 0.", "9.3"],
+    ["Residualverbindung", `h_{\\text{neu}} = h + F(h),\\qquad \\frac{\\partial h_{\\text{neu}}}{\\partial h} = I + \\frac{\\partial F}{\\partial h}`, "", "9.4"],
+    ["BatchNorm", `\\hat x_i = \\frac{x_i - \\mu_B}{\\sqrt{\\sigma_B^2 + \\varepsilon}},\\qquad y_i = \\gamma\\hat x_i + \\beta`, "Auswertung mit laufenden Statistiken.", "9.4"],
+    ["IoU", `\\mathrm{IoU}(A, B) = \\frac{|A \\cap B|}{|A \\cup B|}`, "", "9.5"],
+  ]],
 ];
 const GKI_TERMS = [
   ["Agent", "nimmt Beobachtungen $o$ wahr und wählt Aktionen $a$; ein Leistungsmaß sagt, was gutes Verhalten ist.", "1.3"],
@@ -395,6 +432,27 @@ const GKI_TERMS = [
   ["Epoche", "einmal alle Trainingsbeispiele durchlaufen.", "3.5"],
   ["Logits", "der reelle Scorevektor $a$ vor der Softmax.", "3.6"],
   ["One-hot", "Vektor mit einer 1 an der wahren Klasse, sonst 0.", "3.6"],
+  ["MLP", "Netz aus dichten Schichten: jedes Neuron sieht alle Ausgaben der vorigen Schicht.", "4.1"],
+  ["Universelle Approximation", "eine genügend breite verborgene Schicht kann stetige Funktionen beliebig gut annähern; ob das Training sie findet, ist offen.", "4.4"],
+  ["Backpropagation", "die Kettenregel von hinten nach vorn, Zwischenergebnisse werden wiederverwendet.", "5.1"],
+  ["Vanishing Gradients", "viele Ableitungen unter 1 multipliziert: frühe Schichten lernen kaum.", "5.5"],
+  ["Early Stopping", "aufhören, wenn der Validierungsfehler steigt, und den besten Stand behalten.", "5.5"],
+  ["Bias / Varianz (Modell)", "systematische Abweichung des mittleren Modells / Schwankung mit den Trainingsdaten.", "6.2"],
+  ["Kreuzvalidierung", "jeder von $K$ Teilen ist einmal Validierung, die Fehler werden gemittelt.", "6.3"],
+  ["Dropout", "im Training zufällig Neuronen ausschalten.", "6.4"],
+  ["Bagging / Boosting", "Modelle auf Bootstrap-Stichproben mitteln (weniger Varianz) / nacheinander Fehler korrigieren (weniger Bias).", "6.5"],
+  ["Double Descent", "der Testfehler steigt bis zur Interpolationsgrenze und fällt danach wieder.", "6.6"],
+  ["Hauptkomponente", "Richtung größter Varianz, Eigenvektor der Kovarianzmatrix.", "7.1"],
+  ["Autoencoder", "Encoder und Decoder mit engem Code dazwischen, trainiert auf Rekonstruktion.", "7.3"],
+  ["Ellenbogen", "$K$ dort wählen, wo die SSD kaum noch fällt.", "7.5"],
+  ["Latente Variable", "nicht beobachtete Größe, etwa die Komponente eines Punkts oder der Code eines Bilds.", "8.2"],
+  ["Responsibility", "$r_{ik}$, der Anteil von Komponente $k$ an Punkt $i$.", "8.2"],
+  ["Prior-Sampling (VAE)", "$z \\sim \\mathcal N(0, I)$ ziehen und dekodieren: neue Daten.", "8.5"],
+  ["Feature-Map", "die Ausgabe eines Filters über alle Positionen.", "9.1"],
+  ["Äquivariant / invariant", "Ausgabe verschiebt sich mit / Ausgabe bleibt gleich.", "9.2"],
+  ["Linear Probe / Fine-Tuning", "nur ein neuer Head / auch (Teile) des Backbones werden trainiert.", "9.4"],
+  ["Non-Maximum Suppression", "beste Box behalten, stark überlappende derselben Klasse streichen.", "9.5"],
+  ["Zero-Shot", "Klassen per Text beschreiben, ohne Labels der Zielaufgabe.", "9.6"],
 ];
 
 function renderGkiSheet() {

@@ -220,11 +220,12 @@ const RB_SLOTS = [
   ["Programming by demonstration", ["pbd", "task"]],
 ];
 const RB_SLOTS_SOFAR = [
-  ["Rotations and transformations", ["rot"]],
-  ["Quaternions", ["quat"]],
+  ["Rotations, transformations, quaternions", ["rot", "quat"]],
   ["Forward kinematics", ["dh", "ws"]],
-  ["Jacobian and manipulability", ["jac"]],
-  ["Inverse kinematics", ["ik"]],
+  ["Jacobian and inverse kinematics", ["jac", "ik"]],
+  ["Dynamics and control", ["dyn", "ctrl"]],
+  ["Motion planning", ["plan"]],
+  ["Grasping", ["grasp"]],
 ];
 const rbMock = { phase: "setup", mode: "exam", perPt: 2, tasks: [], minutes: 0, end: 0, timer: 0, result: null, last: new Set() };
 
@@ -269,7 +270,7 @@ function rbStart() {
   const s = rbMock;
   track("rob.mock");
   const slots = s.mode === "exam" ? RB_SLOTS : RB_SLOTS_SOFAR;
-  const target = s.mode === "exam" ? 9 : 7;
+  const target = 9;
   // Each slot takes tasks of its topics until it has about 10 points; tasks of the last mock exam are avoided.
   s.tasks = slots.map(([name, topics], k) => {
     const gs = shuffle(ROB_TASKS.filter((g) => topics.includes(g.topic)));
@@ -282,7 +283,7 @@ function rbStart() {
     }
     // The second task gives only as many parts as fit into about 10 points (the real slots have 10).
     if (out.length === 2) {
-      const t = out[1], room = (s.mode === "exam" ? 10 : 8) - out[0].max;
+      const t = out[1], room = 10 - out[0].max;
       while (t.parts.length > 2 && t.parts.reduce((a, p) => a + p.pts, 0) > Math.max(room, 2)) t.parts.pop();
       t.max = t.parts.reduce((a, p) => a + p.pts, 0);
     }
